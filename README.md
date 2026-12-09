@@ -62,7 +62,21 @@ Client config (Claude Desktop, Cursor, etc.):
 { "mcpServers": { "art-direction": { "command": "node", "args": ["<path>/dist/index.js"] } } }
 ```
 
-For ChatGPT or other HTTP clients, run behind any MCP-HTTP bridge; the server is transport-agnostic at the `createServer()` level.
+## Remote mode (hosted — for non-technical users)
+
+Set `PORT` and the server switches to streamable HTTP at `POST /mcp` — this is the transport ChatGPT connectors and web clients expect. No code changes needed.
+
+```bash
+PORT=3000 node dist/index.js          # or: npm run start:http
+docker build -t mcp-art-direction . && docker run -p 3000:3000 mcp-art-direction
+```
+
+Deploy it on any Node-capable host (Railway, Fly.io, Render, a VPS…) and give users the URL `https://your-host/mcp`. Check `GET /health` for readiness.
+
+Caveats to know before publishing:
+
+- **ChatGPT connectors require HTTPS** and, for custom connectors, developer mode; connectors outside the directory may only expose `search`/`fetch`-style tools. A hosted public MCP still needs to be registered/approved for distribution — check current OpenAI connector policy.
+- **Auth:** the `/mcp` endpoint is currently open. For a public deployment, put it behind a proxy with a bearer token or add OAuth before exposing it.
 
 ## Tests
 
