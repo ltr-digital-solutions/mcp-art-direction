@@ -40,7 +40,7 @@ This server counters that with **process, not more prompts**: it forces brief an
 **Clients with Node** (Claude Desktop, Cursor, Windsurf…):
 
 ```json
-{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:<user>/mcp-art-direction", "mcp-art-direction"] } } }
+{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"] } } }
 ```
 
 No cloning, no manual build: `npx github:` installs and compiles from the repo.
@@ -58,10 +58,9 @@ This repo **is** a Codex/ChatGPT plugin marketplace. For your users:
 
 1. Deploy the server once ([remote mode](#remote-mode-hosted-server)) and replace in `plugins/art-direction/mcp.json`:
    - `REPLACE-WITH-YOUR-DEPLOYED-HOST` → your domain
-   - `REPLACE-WITH-YOUR-USER` → your GitHub user
 2. Push to GitHub.
-3. The user opens **ChatGPT Desktop → Plugins → marketplace → adds `your-user/mcp-art-direction`** → installs the plugin. ChatGPT connects to your hosted `/mcp`. No Node, no terminal.
-4. CLI equivalent: `codex plugin marketplace add your-user/mcp-art-direction`.
+3. The user opens **ChatGPT Desktop → Plugins → marketplace → adds `ltr-digital-solutions/mcp-art-direction`** → installs the plugin. ChatGPT connects to your hosted `/mcp`. No Node, no terminal.
+4. CLI equivalent: `codex plugin marketplace add ltr-digital-solutions/mcp-art-direction`.
 
 On **ChatGPT web**: Plugins → + → *Add custom MCP server* → `https://your-domain/mcp` ("No authentication" works; personal accounts need Developer mode, Business/Enterprise workspaces go straight through).
 

@@ -13,7 +13,7 @@
     "art-direction-local": {
       "type": "stdio",
       "command": "npx",
-      "args": ["--yes", "github:REPLACE-WITH-YOUR-USER/mcp-art-direction", "mcp-art-direction"]
+      "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"]
     }
   }
 }
