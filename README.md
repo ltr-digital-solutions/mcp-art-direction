@@ -37,19 +37,27 @@ El servidor ayuda a definir el concepto de cada pieza, su composición, retícul
 
 ## Instalación
 
-Hay tres formas de usarlo. Elige la que encaje contigo.
+Hay dos formas de usarlo: instalarlo directamente desde la URL del repositorio en tu cliente, o desplegarlo en tu propio servidor.
 
-### Opción 1. Con el servidor público, sin instalar nada
+### Desde la URL del repositorio
 
-Es la opción pensada para quien no quiere saber nada de Node ni de servidores. Se conecta al servidor que mantiene LTR Digital Solutions en `https://<servidor-público>/mcp` (pendiente de publicar).
+Necesitas Node 20 o superior. El cliente descarga el repositorio, lo compila la primera vez y lo ejecuta en tu ordenador. No hace falta clonar nada.
 
-- **ChatGPT Desktop:** entra en Plugins → Marketplace, añade el repositorio `ltr-digital-solutions/mcp-art-direction` e instala el plugin *Art Direction*. El plugin ya sabe a qué servidor conectarse.
-- **ChatGPT web:** Plugins → + → Add custom MCP server, pega la URL del servidor y elige «none» como autenticación. En cuentas personales hay que activar antes el Developer mode; en espacios Business o Enterprise no hace falta.
-- **Claude web o Desktop:** + → Connectors → Add custom connector y pega la URL.
+**Claude Code:**
 
-### Opción 2. En tu ordenador, con Node
+```bash
+claude mcp add art-direction -- npx -y github:ltr-digital-solutions/mcp-art-direction mcp-art-direction
+```
 
-Si tienes Node 20 o superior y usas Claude Desktop, Cursor, Windsurf o cualquier cliente MCP local, añade esto a su configuración:
+**Codex:**
+
+```bash
+codex mcp add art-direction -- npx -y github:ltr-digital-solutions/mcp-art-direction mcp-art-direction
+```
+
+En Codex y en ChatGPT Desktop también puedes instalarlo como plugin, que además incluye un skill con el flujo de trabajo recomendado. Desde la línea de comandos, `codex plugin marketplace add ltr-digital-solutions/mcp-art-direction`; desde la app, Plugins → Marketplace y añade el mismo repositorio.
+
+**Claude Desktop, Cursor, Windsurf u otro cliente MCP:** añade esto a su configuración.
 
 ```json
 {
@@ -66,16 +74,15 @@ Si tienes Node 20 o superior y usas Claude Desktop, Cursor, Windsurf o cualquier
 }
 ```
 
-El cliente descarga y compila el proyecto desde GitHub la primera vez. No hace falta clonar nada.
+En Windows, si el cliente no encuentra `npx`, usa `"command": "cmd"` y antepón `"/c", "npx"` a los argumentos.
 
-### Opción 3. En tu propio servidor
+### En tu propio servidor
 
-Si prefieres no depender del servidor público, despliégalo tú (ver [Desplegarlo como servidor](#desplegarlo-como-servidor)) y conecta tu cliente a tu URL, `https://tu-dominio/mcp`:
+Es la opción para usarlo desde ChatGPT web, Claude web o cualquier cliente que solo acepte servidores remotos. Despliégalo como se explica en [Desplegarlo como servidor](#desplegarlo-como-servidor) y conecta el cliente a tu URL, `https://tu-dominio/mcp`:
 
-- **ChatGPT web y Claude:** igual que en la opción 1, pero con tu URL.
-- **ChatGPT Desktop:** Settings → MCP servers → Add server, tipo Streamable HTTP, con tu URL.
-
-En este caso no necesitas el marketplace de este repositorio. Si quieres ofrecer el plugin a tu equipo apuntando a tu servidor, haz un fork, cambia la URL en `plugins/art-direction/mcp.json` y comparte tu fork.
+- **ChatGPT web:** Plugins → + → Add custom MCP server, pega la URL y elige «none» como autenticación. En cuentas personales hay que activar antes el Developer mode; en espacios Business o Enterprise no hace falta.
+- **ChatGPT Desktop:** Settings → MCP servers → Add server, tipo Streamable HTTP.
+- **Claude web o Desktop:** + → Connectors → Add custom connector.
 
 > **Importante:** el endpoint `/mcp` no pide autenticación. Si lo expones en internet, ponle delante un bearer token o un proxy que controle el acceso.
 
@@ -131,11 +138,7 @@ Funciona en Railway, Fly.io, Render o cualquier VPS, siempre que lo sirvas por H
 | `GET /health` | Comprueba que el servidor está vivo. |
 | `POST /mcp` | Endpoint MCP (Streamable HTTP con SSE). Es la URL que se pega en los clientes. |
 
-Ten en cuenta que la memoria de marcas se guarda en un único fichero JSON (`ART_DIRECTION_DATA`). Todos los usuarios de un mismo servidor la comparten, y si la plataforma no tiene disco persistente se pierde en cada despliegue. Para uso público, monta un volumen persistente.
-
-### Publicar el servidor público del marketplace
-
-Esto solo lo hace quien mantiene este repositorio. Para que el plugin de la opción 1 funcione, despliega el servidor, sustituye `REPLACE-WITH-YOUR-DEPLOYED-HOST` por el dominio real en `plugins/art-direction/mcp.json`, actualiza la URL de la opción 1 en este README y sube los cambios.
+Ten en cuenta que la memoria de marcas se guarda en un único fichero JSON (`ART_DIRECTION_DATA`). Todos los usuarios de un mismo servidor la comparten, y si la plataforma no tiene disco persistente se pierde en cada despliegue. Si vas a mantenerlo en producción, monta un volumen persistente.
 
 ## Cómo está hecho por dentro
 
