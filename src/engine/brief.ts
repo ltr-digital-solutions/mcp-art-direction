@@ -23,7 +23,7 @@ export interface BriefAnalysis {
 
 export function analyzeBrief(b: Brief): BriefAnalysis {
   const audience = (b.audience ?? "mass-consumer") as keyof typeof AUDIENCE_CODES;
-  const constraints = PIECE_CONSTRAINTS[b.pieceType] ?? PIECE_CONSTRAINTS["poster"];
+  const constraints = PIECE_CONSTRAINTS[b.pieceType] ?? PIECE_CONSTRAINTS["poster"] ?? [];
   const cliches =
     b.categoryCliches?.length
       ? b.categoryCliches

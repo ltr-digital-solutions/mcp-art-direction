@@ -15,8 +15,11 @@ function hsl(h: number, s: number, l: number): string {
 }
 
 export function hexToHsl(hex: string): [number, number, number] {
-  const m = hex.replace("#", "");
-  const r = parseInt(m.slice(0, 2), 16) / 255, g = parseInt(m.slice(2, 4), 16) / 255, b = parseInt(m.slice(4, 6), 16) / 255;
+  const m = /^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex.trim())
+    ? hex.trim().replace("#", "")
+    : (() => { throw new Error(`Invalid hex color: ${hex}`); })();
+  const full = m.length === 3 ? [...m].map((c) => c + c).join("") : m;
+  const r = parseInt(full.slice(0, 2), 16) / 255, g = parseInt(full.slice(2, 4), 16) / 255, b = parseInt(full.slice(4, 6), 16) / 255;
   const max = Math.max(r, g, b), min = Math.min(r, g, b);
   const l = (max + min) / 2;
   if (max === min) return [0, 0, l * 100];

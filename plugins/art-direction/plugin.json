@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "art-direction",
-  "version": "0.1.0",
-  "description": "Professional art direction, visual creativity and distinctive AI-generated design. Brief analysis, divergent art directions, provider-tuned image prompts, programmatic SVG, critical evaluation and brand memory — engineered to eliminate generic AI aesthetics."
+  "version": "0.2.0",
+  "description": "Professional art direction, visual creativity and distinctive AI-generated design. Brief analysis, divergent art directions, provider-tuned image prompts, critical evaluation and brand memory — engineered to eliminate generic AI aesthetics."
 }

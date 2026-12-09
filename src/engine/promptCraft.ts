@@ -17,9 +17,10 @@ const TELLS_BLOCK = AI_TELLS.filter((t) =>
 ).map((t) => t.pattern.toLowerCase().replace(/[,;.]$/, ""));
 
 function coreSpec(d: ArtDirection): string {
+  const composition = d.composition.filter((c) => c.trim().length > 0).slice(0, 2).join(". ");
   return [
     `Concept: ${d.concept}`,
-    `Composition: ${d.composition[0]}. ${d.composition[1]}`,
+    `Composition: ${composition}`,
     `Palette (exact): ${d.palette.map((c) => `${c.hex} (${c.role})`).join(", ")}`,
     `Image language: ${d.imageLanguage}`,
     `Lineage: ${d.movementAnchor}`,
@@ -29,16 +30,17 @@ function coreSpec(d: ArtDirection): string {
 const FORBIDDEN = "Strictly avoid: " + TELLS_BLOCK.join("; ") + ". No text or letterforms in the image — typography is set separately in production.";
 
 export function craftPrompt(d: ArtDirection, provider: ImageProviderId, subject: string): CraftedPrompt {
+  const signalHex = (d.palette.find((c) => c.role === "signal") ?? d.palette[0])?.hex ?? "the signal color";
   const spec = `${subject}\n\n${coreSpec(d)}\n\n${FORBIDDEN}`;
   const notes = [
-    "The image model supplies image, not type. Compose real typography in a layout pass (see svg_render).",
+    "The image model supplies image, not type. Set real typography afterwards in your layout tool (Figma, InDesign, code) using the direction's typography plan.",
     "If the output drifts toward generic AI aesthetics, strengthen the material/production reference rather than adding adjectives.",
   ];
   switch (provider) {
     case "midjourney":
       return {
         provider,
-        prompt: `${subject} — ${d.imageLanguage}; palette anchored at ${d.palette[2].hex}; ${d.composition[0]}`,
+        prompt: `${subject} — ${d.imageLanguage}; palette anchored at ${signalHex}; ${d.composition.filter((c) => c.trim().length > 0)[0] ?? ""}`,
         params: { "--no": "gradient glow, floating shapes, 3d render, text, watermark, lens flare", "--style": "raw", "--chaos": "15" },
         typographyPlan: d.typography.display,
         usageNotes: [...notes, "Use --style raw and --no text; MJ cannot be trusted with letterforms."],

@@ -164,7 +164,7 @@ export function findMovements(query?: string): Movement[] {
   return MOVEMENTS.filter(
     (m) =>
       m.name.toLowerCase().includes(q) ||
-      m.bestFor.some((b) => b.includes(q)) ||
+      m.bestFor.some((b) => b.toLowerCase().includes(q)) ||
       m.principles.some((p) => p.toLowerCase().includes(q)),
   );
 }

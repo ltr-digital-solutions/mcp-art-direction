@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=moderate
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mcp-art-direction .
+      - name: Container smoke test
+        run: |
+          docker run -d --name smoke -p 3000:3000 -e MCP_AUTH_TOKEN=$(openssl rand -hex 32) mcp-art-direction
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/health; then ok=1; break; fi
+            sleep 1
+          done
+          docker rm -f smoke
+          if [ "$ok" != "1" ]; then echo "container never became healthy"; exit 1; fi

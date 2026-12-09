@@ -4,7 +4,7 @@
     "art-direction": {
       "type": "stdio",
       "command": "npx",
-      "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"]
+      "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction#v0.2.0", "mcp-art-direction"]
     }
   }
 }

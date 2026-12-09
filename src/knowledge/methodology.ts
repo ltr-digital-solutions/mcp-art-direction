@@ -89,4 +89,9 @@ export const PIECE_CONSTRAINTS: Record<string, string[]> = {
     "The idea survives the style: describe the piece in one sentence; if it's only 'it looks nice', restart",
     "Limit the shape library; a consistent set of 5 shapes reads as a language",
   ],
+  creative: [
+    "Fix the channel, format and viewing distance before designing — constraints come from where the piece lives",
+    "One idea per piece; if it needs a paragraph to explain, it is two pieces",
+    "Decide what is real typography and what is image before any generation",
+  ],
 };

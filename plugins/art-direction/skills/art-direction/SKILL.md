@@ -15,12 +15,12 @@ Use the `art-direction` MCP tools in this order — never skip to image generati
 3. `propose_directions` — present the divergent directions to the user and
    let them pick one. Do not merge directions.
 4. `craft_image_prompt` — build the generation prompt for the chosen
-   direction and provider. If no image provider is configured, hand the
-   prompt to the client's own image tool.
-5. `render_svg` — compose real typography and layout over/around the image.
-   Never let the image model render letterforms.
-6. `evaluate_creative` — score the result. Below 70 or any detected
-   AI-tell → revise with the returned actions before shipping.
+   direction and provider syntax. The server never generates images —
+   hand the prompt to the client's own image tool.
+5. `evaluate_creative` — score the result. Below 70 or any detected
+   AI-tell → revise with the returned actions before shipping. The scorer
+   is heuristic (lexical, English and Spanish); apply your own judgement with
+   the returned `rubricQuestions`.
 
 Guardrails: reject the category cliché explicitly, keep one focal point,
 respect the negative-space budget, and honor the direction's never-list.
