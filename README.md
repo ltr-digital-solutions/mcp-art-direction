@@ -62,6 +62,12 @@ Client config (Claude Desktop, Cursor, etc.):
 { "mcpServers": { "art-direction": { "command": "node", "args": ["<path>/dist/index.js"] } } }
 ```
 
+Or run straight from GitHub without cloning (the `prepare` script builds on install):
+
+```json
+{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:<user>/mcp-art-direction", "mcp-art-direction"] } } }
+```
+
 ## Remote mode (hosted — for non-technical users)
 
 Set `PORT` and the server switches to streamable HTTP at `POST /mcp` — this is the transport ChatGPT connectors and web clients expect. No code changes needed.
@@ -73,9 +79,10 @@ docker build -t mcp-art-direction . && docker run -p 3000:3000 mcp-art-direction
 
 Deploy it on any Node-capable host (Railway, Fly.io, Render, a VPS…) and give users the URL `https://your-host/mcp`. Check `GET /health` for readiness.
 
-Caveats to know before publishing:
+Caveats to know before publishing (verified against OpenAI docs):
 
-- **ChatGPT connectors require HTTPS** and, for custom connectors, developer mode; connectors outside the directory may only expose `search`/`fetch`-style tools. A hosted public MCP still needs to be registered/approved for distribution — check current OpenAI connector policy.
+- **ChatGPT web**: Plugins → + → *Add custom MCP server* → your `https://host/mcp` URL. Works with "No authentication". On personal accounts unverified connectors require Developer mode; the Plugins flow without it is for Business/Enterprise workspaces.
+- **Claude web/Desktop**: + → Connectors → *Add custom connector* → URL. Easiest path for non-technical users.
 - **Auth:** the `/mcp` endpoint is currently open. For a public deployment, put it behind a proxy with a bearer token or add OAuth before exposing it.
 
 ## Tests
