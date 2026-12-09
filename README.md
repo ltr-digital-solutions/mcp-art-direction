@@ -1,106 +1,109 @@
 # mcp-art-direction
 
-An MCP server for professional art direction, visual creativity and distinctive AI-generated design. Its purpose: creatives that look conceived by a design studio, not by an AI given generic instructions.
+**[English version → README.en.md](README.en.md)**
 
-## The problem it solves
+Servidor MCP de dirección de arte profesional, creatividad visual y diseño generado con IA que no parece generado por IA. Su propósito: creatividades concebidas como las de un estudio de diseño, no como las de un modelo al que se le dieron instrucciones genéricas.
 
-Generative models converge on the same aesthetics: purple→blue gradients, volumetric glow, centered hero objects, floating 3D shapes, porcelain skin, pseudo-text, orange-teal grading. This server counters that with **process**: it forces analysis, divergent concept exploration, documented systems (grid / palette / type / image language), explicit anti-patterns, and critical evaluation — the way real studios work.
+## El problema que resuelve
 
-## Architecture
+Los modelos generativos convergen en la misma estética: degradados púrpura→azul, brillo volumétrico, objetos centrados flotando en el vacío, formas 3D decorativas, piel de porcelana, pseudo-texto, gradación naranja-verde azulado. Este servidor contrarresta eso con **proceso**: obliga a analizar el brief, explorar conceptos divergentes, documentar sistemas (retícula / paleta / tipografía / lenguaje de imagen), declarar anti-patrones explícitos y evaluar críticamente el resultado — como trabajan los estudios reales.
+
+## Arquitectura
 
 ```
 src/
-  knowledge/    Curated design knowledge (movements, grids, Gestalt, semiotics,
-                typography, color theory, studio methodology, AI-tell catalogue)
-  engine/       brief.ts        brief analysis (constraints, audience codes, clichés)
-                directions.ts   divergent art directions as documented systems
-                promptCraft.ts  provider-tuned prompts (generic/OpenAI/MJ/Flux/Ideogram)
-                evaluate.ts     studio rubric + AI-tell detection + similarity checks
-                svg.ts          programmatic SVG (logo, poster, social, banner, infographic)
-  store/        memory.ts       brand profiles + generation history (JSON, .data/)
-  providers/    image.ts        provider-agnostic image dispatch (OpenAI if keyed)
-  server.ts     8 MCP tools
-  index.ts      stdio entry
+  knowledge/    Conocimiento de diseño estructurado (movimientos, retículas,
+                Gestalt, semiótica, tipografía, color, metodología de estudio,
+                catálogo de AI-tells)
+  engine/       brief.ts        análisis del brief (restricciones, códigos de audiencia)
+                directions.ts   direcciones de arte divergentes como sistemas documentados
+                promptCraft.ts  prompts ajustados por proveedor (genérico/OpenAI/MJ/Flux/Ideogram)
+                evaluate.ts     rúbrica de estudio + detección de AI-tells + similitud
+                svg.ts          SVG programático (logo, póster, social, banner, infografía)
+  store/        memory.ts       perfiles de marca + historial (JSON, .data/)
+  providers/    image.ts        dispatch de imagen agnóstico de proveedor (OpenAI si hay clave)
+  server.ts     8 herramientas MCP
+  index.ts      entrada stdio / HTTP según PORT
 ```
 
-Design decisions:
+Decisiones de diseño:
 
-- **Type is never delegated to image models.** Diffusion models cannot compose letterforms; typography is set in the SVG/layout pass.
-- **Directions are systems, not styles.** Each one documents what it believes, what it refuses, its design lineage, and its "never list".
-- **Provider-agnostic.** Without API keys it returns crafted prompts for the client's own image tool (ChatGPT images, Midjourney, etc.). With `OPENAI_API_KEY` it can generate via `generate_image`.
-- **Brand memory** persists identity and history so pieces stay coherent and repetition is flagged by descriptor similarity.
+- **La tipografía nunca se delega al modelo de imagen.** Los modelos de difusión no componen letras; el texto se compone en el pase SVG/maquetación.
+- **Las direcciones son sistemas, no estilos.** Cada una documenta en qué cree, qué rechaza, su linaje de diseño y su lista de prohibiciones.
+- **Agnóstico de proveedor.** Sin claves API devuelve el prompt elaborado para la herramienta de imagen del propio cliente (imágenes de ChatGPT, Midjourney, etc.). Con `OPENAI_API_KEY` puede generar vía `generate_image`.
+- **Memoria de marca** que persiste identidad e historial: las piezas se mantienen coherentes y la repetición se detecta por similitud de descriptores.
 
-## Tools
+## Herramientas
 
-| Tool | Purpose |
+| Tool | Propósito |
 |---|---|
-| `analyze_brief` | Constraints, audience codes, category cliché, decision questions, relevant AI-tells |
-| `propose_directions` | 1–4 divergent art directions (concept, lineage, grid, palette, type, image language, never-list) |
-| `craft_image_prompt` | Direction → provider-optimized prompt with anti-tell constraints |
-| `render_svg` | Production SVG for logo/poster/social/banner/infographic with real type |
-| `evaluate_creative` | Rubric score, AI-tell detection, similarity warnings, revision actions |
-| `brand_memory` | Save/get/list brand profiles and generation history |
-| `knowledge_lookup` | Query the knowledge base (movements, grids, Gestalt, type, color, methodology, tells) |
-| `generate_image` | Optional provider dispatch (OpenAI); falls back to returning the prompt |
+| `analyze_brief` | Restricciones, códigos de audiencia, cliché de categoría, preguntas de decisión, AI-tells relevantes |
+| `propose_directions` | 1–4 direcciones de arte divergentes (concepto, linaje, retícula, paleta, tipografía, lenguaje de imagen, never-list) |
+| `craft_image_prompt` | Dirección → prompt optimizado por proveedor con restricciones anti-AI-tell |
+| `render_svg` | SVG de producción para logo/póster/social/banner/infografía con tipografía real |
+| `evaluate_creative` | Puntuación por rúbrica, detección de AI-tells, avisos de similitud, acciones de revisión |
+| `brand_memory` | Guardar/consultar perfiles de marca e historial de generaciones |
+| `knowledge_lookup` | Consultar la base de conocimiento (movimientos, retículas, Gestalt, tipografía, color, metodología, tells) |
+| `generate_image` | Dispatch opcional a proveedor (OpenAI); sin clave devuelve el prompt |
 
-## Recommended workflow
+## Flujo recomendado
 
 1. `brand_memory` save → `analyze_brief` → `propose_directions`
-2. `craft_image_prompt` per direction (and/or `render_svg` for type-driven pieces)
-3. `evaluate_creative` on the result; revise below 70 or when tells are detected
+2. `craft_image_prompt` por dirección (y/o `render_svg` para piezas tipográficas)
+3. `evaluate_creative` sobre el resultado; revisar si puntúa <70 o detecta tells
 
-## Install & run
+## Instalación local
 
 ```bash
 npm install && npm run build
-node dist/index.js        # stdio MCP server
+node dist/index.js        # servidor MCP stdio
 ```
 
-Client config (Claude Desktop, Cursor, etc.):
+Config de cliente (Claude Desktop, Cursor, etc.):
 
 ```json
-{ "mcpServers": { "art-direction": { "command": "node", "args": ["<path>/dist/index.js"] } } }
+{ "mcpServers": { "art-direction": { "command": "node", "args": ["<ruta>/dist/index.js"] } } }
 ```
 
-Or run straight from GitHub without cloning (the `prepare` script builds on install):
+O directamente desde GitHub sin clonar (el script `prepare` compila al instalar):
 
 ```json
-{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:<user>/mcp-art-direction", "mcp-art-direction"] } } }
+{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:<usuario>/mcp-art-direction", "mcp-art-direction"] } } }
 ```
 
-## ChatGPT Desktop plugin marketplace (install from GitHub)
+## Marketplace de plugins de ChatGPT Desktop (instalar desde GitHub)
 
-This repo is also a Codex/ChatGPT plugin marketplace: `.agents/plugins/marketplace.json` lists the `art-direction` plugin (`plugins/art-direction/`), which bundles `mcp.json` (server connections) and a `skills/art-direction` workflow skill.
+Este repo también es un marketplace de plugins de Codex/ChatGPT: `.agents/plugins/marketplace.json` lista el plugin `art-direction` (`plugins/art-direction/`), que incluye `mcp.json` (conexiones al servidor) y un skill `skills/art-direction` con el flujo de trabajo.
 
-**Steps:**
+**Pasos:**
 
-1. Deploy the HTTP server (below) and put its URL in `plugins/art-direction/mcp.json` replacing `REPLACE-WITH-YOUR-DEPLOYED-HOST`. Also replace `REPLACE-WITH-YOUR-USER` with your GitHub user for the local stdio fallback.
-2. Push to GitHub.
-3. In ChatGPT Desktop: Plugins → marketplace → **add a GitHub repo** (`your-user/mcp-art-direction`). Users then install the plugin from the directory and ChatGPT connects to your hosted `/mcp` endpoint — no Node, no terminal.
-4. Equivalent CLI path: `codex plugin marketplace add your-user/mcp-art-direction`.
+1. Despliega el servidor HTTP (abajo) y pon su URL en `plugins/art-direction/mcp.json` reemplazando `REPLACE-WITH-YOUR-DEPLOYED-HOST`. Reemplaza también `REPLACE-WITH-YOUR-USER` con tu usuario de GitHub para el fallback stdio local.
+2. Sube el repo a GitHub.
+3. En ChatGPT Desktop: Plugins → marketplace → **añadir repo de GitHub** (`tu-usuario/mcp-art-direction`). Los usuarios instalan el plugin desde el directorio y ChatGPT conecta con tu endpoint `/mcp` — sin Node, sin terminal.
+4. Equivalente por CLI: `codex plugin marketplace add tu-usuario/mcp-art-direction`.
 
-## Remote mode (hosted — for non-technical users)
+## Modo remoto (hospedado — para usuarios no técnicos)
 
-Set `PORT` and the server switches to streamable HTTP at `POST /mcp` — this is the transport ChatGPT connectors and web clients expect. No code changes needed.
+Define `PORT` y el servidor cambia a streamable HTTP en `POST /mcp` — el transporte que esperan los conectores de ChatGPT y clientes web. Sin cambios de código.
 
 ```bash
-PORT=3000 node dist/index.js          # or: npm run start:http
+PORT=3000 node dist/index.js          # o: npm run start:http
 docker build -t mcp-art-direction . && docker run -p 3000:3000 mcp-art-direction
 ```
 
-Deploy it on any Node-capable host (Railway, Fly.io, Render, a VPS…) and give users the URL `https://your-host/mcp`. Check `GET /health` for readiness.
+Despliégalo en cualquier host con Node (Railway, Fly.io, Render, un VPS…) y da a los usuarios la URL `https://tu-host/mcp`. Comprueba `GET /health` para verificar que está vivo.
 
-Caveats to know before publishing (verified against OpenAI docs):
+Avisos antes de publicar (verificados contra la documentación de OpenAI):
 
-- **ChatGPT web**: Plugins → + → *Add custom MCP server* → your `https://host/mcp` URL. Works with "No authentication". On personal accounts unverified connectors require Developer mode; the Plugins flow without it is for Business/Enterprise workspaces.
-- **Claude web/Desktop**: + → Connectors → *Add custom connector* → URL. Easiest path for non-technical users.
-- **Auth:** the `/mcp` endpoint is currently open. For a public deployment, put it behind a proxy with a bearer token or add OAuth before exposing it.
+- **ChatGPT web**: Plugins → + → *Add custom MCP server* → tu URL `https://host/mcp`. Funciona con "No authentication". En cuentas personales los conectores no verificados requieren Developer mode; el flujo de Plugins sin él es para workspaces Business/Enterprise.
+- **Claude web/Desktop**: + → Connectors → *Add custom connector* → URL. El camino más fácil para usuarios no técnicos.
+- **Auth:** el endpoint `/mcp` está abierto actualmente. Para un despliegue público, ponlo detrás de un proxy con bearer token o añade OAuth antes de exponerlo.
 
 ## Tests
 
 ```bash
-npm test          # 12 tests: engine, evaluation, SVG, knowledge
+npm test          # 12 tests: motor, evaluación, SVG, conocimiento
 npm run typecheck
 ```
 
-Environment: `OPENAI_API_KEY` (optional image generation), `ART_DIRECTION_DATA` (storage dir, default `.data/`).
+Entorno: `OPENAI_API_KEY` (generación de imagen opcional), `ART_DIRECTION_DATA` (directorio de datos, por defecto `.data/`), `PORT` (activa modo HTTP).
