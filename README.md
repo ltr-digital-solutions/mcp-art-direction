@@ -2,29 +2,33 @@
 
 # mcp-art-direction
 
-**Dirección de arte de verdad para creatividades hechas con IA, para que dejen de parecerlo.**
+**Dirección de arte para crear imágenes con IA que no parezcan hechas con IA.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node ≥20](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)](package.json)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20streamable%20HTTP-8A2BE2)](https://modelcontextprotocol.io)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
 
-**[English version → README.en.md](README.en.md)**
+**[English version](README.en.md)**
 
 </div>
 
 ---
 
-Todos hemos visto esa estética. El degradado morado a azul, el brillo cinematográfico que no ilumina nada, el objeto flotando en el centro del vacío, las formas 3D que están ahí porque quedan bien, la piel de porcelana, el texto que de cerca no dice nada.
+Cada vez cuesta menos reconocer una imagen generada con IA. Degradados morados y azules, iluminaciones exageradas, objetos flotando sobre fondos vacíos, formas 3D que no aportan nada a la composición, pieles de porcelana y textos que apenas se pueden leer.
 
-No es culpa de los modelos. Es culpa de pedirles imágenes sin un proceso detrás: si le dices a una IA «hazme un póster», te devuelve la media de todos los pósters que ha visto. Un estudio de diseño no trabaja así. Primero pregunta, luego explora caminos distintos, elige uno, lo documenta y lo ejecuta con oficio. Y después critica el resultado.
+Buena parte del problema está en cómo utilizamos estas herramientas. Cuando le pedimos a un modelo que diseñe un cartel sin darle más contexto, lo habitual es que recurra a soluciones visuales muy similares a las que ya hemos visto cientos de veces.
 
-Este servidor MCP traslada ese proceso a cualquier cliente MCP (ChatGPT, Claude, Cursor…). No genera «estilos»: construye direcciones de arte concretas, con su concepto, su retícula, su paleta, su tipografía y la lista de cosas que nunca haría.
+En un estudio de diseño, antes de empezar a trabajar se estudia el encargo, se plantean diferentes propuestas y se decide qué dirección tiene más sentido. A partir de ahí se desarrolla la pieza y se revisa el resultado.
+
+`mcp-art-direction` nace para incorporar ese proceso a clientes MCP como ChatGPT, Claude o Cursor.
+
+El servidor ayuda a definir el concepto de cada pieza, su composición, retícula, paleta cromática y tipografía. También establece qué recursos visuales deben evitarse y evalúa el resultado antes de darlo por terminado.
 
 ## Contenido
 
 - [Cómo se usa](#cómo-se-usa)
-- [Instalarlo en ChatGPT sin saber de servidores](#instalarlo-en-chatgpt-sin-saber-de-servidores)
+- [Instalarlo en ChatGPT](#instalarlo-en-chatgpt)
 - [Herramientas](#herramientas)
 - [El flujo de trabajo](#el-flujo-de-trabajo)
 - [Desplegarlo como servidor](#desplegarlo-como-servidor)
@@ -34,47 +38,66 @@ Este servidor MCP traslada ese proceso a cualquier cliente MCP (ChatGPT, Claude,
 
 ## Cómo se usa
 
-Si tienes Node y usas Claude Desktop, Cursor, Windsurf u otro cliente parecido, basta con añadir esto a su configuración. Se instala y compila solo desde GitHub, sin clonar nada:
+Si tienes Node instalado y utilizas Claude Desktop, Cursor, Windsurf u otro cliente compatible con MCP, añade la siguiente configuración:
 
 ```json
-{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"] } } }
+{
+  "mcpServers": {
+    "art-direction": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "github:ltr-digital-solutions/mcp-art-direction",
+        "mcp-art-direction"
+      ]
+    }
+  }
+}
 ```
 
-Si prefieres clonar el repo:
+El paquete se instala y compila directamente desde GitHub, por lo que no necesitas clonar el repositorio.
+
+Si prefieres instalarlo manualmente:
 
 ```bash
 npm install && npm run build
-node dist/index.js            # MCP por stdio
-PORT=3000 node dist/index.js  # o en HTTP, en POST /mcp
+node dist/index.js           # MCP por stdio
+PORT=3000 node dist/index.js  # HTTP, en POST /mcp
 ```
 
-## Instalarlo en ChatGPT sin saber de servidores
+## Instalarlo en ChatGPT
 
-El repo funciona también como marketplace de plugins de ChatGPT Desktop. Tú lo despliegas una vez y tus usuarios solo tienen que pegar el nombre del repositorio:
+El repositorio también funciona como marketplace de plugins de ChatGPT Desktop. Una vez desplegado el servidor, los usuarios pueden instalar el plugin sin necesidad de utilizar Node ni la terminal.
 
-1. Despliega el servidor (más abajo) y en `plugins/art-direction/mcp.json` cambia `REPLACE-WITH-YOUR-DEPLOYED-HOST` por tu dominio.
-2. Sube el repo a GitHub.
-3. El usuario abre **ChatGPT Desktop → Plugins → marketplace**, añade `ltr-digital-solutions/mcp-art-direction` e instala el plugin. Ya está: sin Node, sin terminal, sin nada más.
-4. Si prefieres la línea de comandos: `codex plugin marketplace add ltr-digital-solutions/mcp-art-direction`.
+1. Despliega el servidor siguiendo las instrucciones de este README y sustituye `REPLACE-WITH-YOUR-DEPLOYED-HOST` por tu dominio en `plugins/art-direction/mcp.json`.
+2. Sube el repositorio a GitHub.
+3. Desde ChatGPT Desktop, accede a Plugins → Marketplace, añade `ltr-digital-solutions/mcp-art-direction` e instala el plugin.
+4. También puedes hacerlo desde la línea de comandos:
 
-En ChatGPT web el camino es Plugins → + → *Add custom MCP server* → `https://tu-dominio/mcp` con autenticación «none». Ojo con un detalle: en cuentas personales hay que activar el Developer mode; en workspaces Business o Enterprise entra directo.
+```bash
+codex plugin marketplace add ltr-digital-solutions/mcp-art-direction
+```
 
-En Claude web y Desktop es todavía más sencillo: + → Connectors → *Add custom connector* → la URL.
+En ChatGPT web, accede a Plugins → + → Add custom MCP server e introduce `https://tu-dominio/mcp`, seleccionando «none» como método de autenticación.
 
-> ⚠️ De momento `/mcp` no pide autenticación. Antes de abrirlo a desconocidos, ponle un bearer token o un proxy delante.
+En las cuentas personales es necesario activar el Developer mode. En los espacios de trabajo Business o Enterprise se puede acceder directamente.
+
+Si utilizas Claude web o Desktop, accede a + → Connectors → Add custom connector e introduce la URL del servidor.
+
+> **Importante:** actualmente, el endpoint `/mcp` no requiere autenticación. Si vas a exponerlo públicamente, configura un bearer token o un proxy que controle el acceso.
 
 ## Herramientas
 
-| Tool | Qué hace |
+| Herramienta | Descripción |
 |---|---|
-| `analyze_brief` | Destripa el brief: restricciones, códigos visuales de la audiencia, el cliché del sector que hay que romper y las preguntas que conviene responder antes de dibujar nada |
-| `propose_directions` | Propone de 1 a 4 direcciones de arte realmente divergentes: concepto, linaje de diseño, retícula, paleta, tipografía y lista de prohibiciones |
-| `craft_image_prompt` | Convierte una dirección en un prompt ajustado al proveedor que uses (genérico, OpenAI, Midjourney, Flux, Ideogram), con los anti-patrones prohibidos por escrito |
-| `render_svg` | Genera SVG de producción (logo, póster, post para redes, banner, infografía) con tipografía de verdad, para lo que la IA no sabe hacer |
-| `evaluate_creative` | Puntúa el resultado con una rúbrica de estudio, detecta AI-tells, avisa si se parece demasiado a piezas anteriores de la marca y dice qué corregir |
-| `brand_memory` | Recuerda la identidad visual de cada marca y su historial, para que la pieza número 50 no contradiga a la tercera |
-| `knowledge_lookup` | Consulta la base de conocimiento: movimientos, retículas, Gestalt, tipografía, color y metodología de estudio |
-| `generate_image` | Si hay `OPENAI_API_KEY`, genera la imagen; si no, devuelve el prompt para que uses la herramienta de imagen que prefieras |
+| `analyze_brief` | Analiza el encargo, sus restricciones, los códigos visuales del público objetivo y los clichés habituales del sector. Identifica también las preguntas que conviene resolver antes de empezar a diseñar. |
+| `propose_directions` | Propone entre una y cuatro direcciones de arte diferenciadas. Cada una incluye su concepto, referencias a corrientes de diseño, retícula, paleta, tipografía y recursos visuales que deben evitarse. |
+| `craft_image_prompt` | Convierte una dirección de arte en un prompt adaptado al proveedor de imágenes: genérico, OpenAI, Midjourney, Flux o Ideogram. Incluye los patrones visuales que deben excluirse. |
+| `render_svg` | Genera archivos SVG listos para producción, con fuentes tipográficas reales. Permite crear logotipos, carteles, publicaciones para redes sociales, banners e infografías. |
+| `evaluate_creative` | Evalúa la pieza mediante una rúbrica, detecta rasgos visuales asociados a imágenes generadas con IA, comprueba si se parece demasiado a trabajos anteriores de la marca y propone correcciones. |
+| `brand_memory` | Almacena la identidad visual de cada marca y su historial de trabajos para mantener la coherencia entre las distintas piezas. |
+| `knowledge_lookup` | Consulta la base de conocimiento sobre movimientos artísticos, retículas, principios de Gestalt, tipografía, teoría del color y metodología de diseño. |
+| `generate_image` | Genera la imagen si se ha configurado `OPENAI_API_KEY`. En caso contrario, devuelve el prompt para utilizarlo con cualquier otra herramienta de generación de imágenes. |
 
 ## El flujo de trabajo
 
@@ -84,47 +107,79 @@ brand_memory → analyze_brief → propose_directions → craft_image_prompt
 evaluate_creative ← render_svg ← (imagen generada con la herramienta del cliente)
 ```
 
-Hay tres reglas que cruzan todo el sistema. La primera: el modelo de imagen nunca escribe texto, porque no sabe; la tipografía se compone aparte, en SVG, con fuentes reales. La segunda: las direcciones son sistemas y no estilos; no vale «hazlo minimalista», vale «esto cree X, rechaza Y y usa esta retícula por este motivo». Y la tercera: lo que no supera la evaluación no se entrega; por debajo de 70 sobre 100, o con un solo AI-tell detectado, toca revisar.
+El funcionamiento del servidor se apoya en tres criterios:
+
+- **Composición tipográfica independiente.** El modelo de generación de imágenes no se encarga de escribir los textos de la pieza. Estos se componen posteriormente mediante SVG y fuentes tipográficas reales.
+- **Decisiones de diseño justificadas.** Cada dirección de arte define qué quiere transmitir, qué recursos visuales utiliza y por qué. Una indicación como «hazlo minimalista» no es suficiente para definir una propuesta.
+- **Evaluación antes de la entrega.** Si una pieza obtiene menos de 70 puntos sobre 100 o presenta algún rasgo identificado como propio de una imagen generada con IA (*AI-tell*), debe revisarse antes de darla por terminada.
 
 ## Desplegarlo como servidor
 
+Puedes ejecutar el servidor en modo HTTP:
+
 ```bash
-PORT=3000 node dist/index.js          # o npm run start:http
-docker build -t mcp-art-direction . && docker run -p 3000:3000 mcp-art-direction
+PORT=3000 node dist/index.js  # o npm run start:http
 ```
 
-Funciona en Railway, Fly.io, Render o cualquier VPS. `GET /health` te dice si está vivo, y en `POST /mcp` habla streamable HTTP con SSE, que es lo que esperan ChatGPT y los clientes web.
+También puedes utilizar Docker:
+
+```bash
+docker build -t mcp-art-direction .
+docker run -p 3000:3000 mcp-art-direction
+```
+
+El servidor puede desplegarse en Railway, Fly.io, Render o en cualquier VPS.
+
+Dispone de dos endpoints:
+
+| Endpoint | Descripción |
+|---|---|
+| `GET /health` | Comprueba el estado del servidor. |
+| `POST /mcp` | Endpoint MCP mediante Streamable HTTP con SSE, compatible con ChatGPT y otros clientes web. |
 
 ## Cómo está hecho por dentro
 
 ```
 src/
-  knowledge/    El conocimiento de diseño como datos, no como prompt:
-                movimientos, retículas, Gestalt, semiótica, tipografía,
-                color, metodología de estudio y el catálogo de AI-tells
-  engine/       brief.ts · directions.ts · promptCraft.ts · evaluate.ts · svg.ts
-  store/        memory.ts      perfiles de marca e historial (JSON en .data/)
-  providers/    image.ts       interfaz ImageProvider (OpenAI implementado)
-  server.ts     las 8 herramientas MCP
-  index.ts      stdio ⇄ HTTP según PORT
+  knowledge/    Base de conocimiento sobre diseño:
+                movimientos, retículas, Gestalt, semiótica,
+                tipografía, color, metodología de estudio
+                y catálogo de AI-tells
+
+  engine/       brief.ts · directions.ts · promptCraft.ts
+                evaluate.ts · svg.ts
+
+  store/        memory.ts
+                Perfiles de marca e historial (JSON en .data/)
+
+  providers/    image.ts
+                Interfaz ImageProvider (OpenAI implementado)
+
+  server.ts     Las 8 herramientas MCP
+
+  index.ts      stdio o HTTP, según la variable PORT
 ```
 
-La base de conocimiento está escrita como datos tipados para que las decisiones se puedan auditar y testear, en vez de quedarse en folklore escondido dentro de un prompt. Tienes más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+El conocimiento sobre diseño se almacena como datos tipados, de manera que pueda consultarse, auditarse y someterse a pruebas sin depender exclusivamente de las instrucciones de un prompt.
+
+La documentación técnica está disponible en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Desarrollo
 
 ```bash
-npm test            # 12 tests: motor, evaluación, SVG y conocimiento
+npm test           # 12 tests: motor, evaluación, SVG y conocimiento
 npm run typecheck
-npm run dev         # tsx en local
+npm run dev        # tsx en local
 ```
 
-| Variable | Para qué |
+### Variables de entorno
+
+| Variable | Descripción |
 |---|---|
-| `PORT` | Activa el modo HTTP |
-| `OPENAI_API_KEY` | Habilita `generate_image` (opcional) |
-| `ART_DIRECTION_DATA` | Dónde guardar la memoria de marcas (por defecto `.data/`) |
+| `PORT` | Activa el modo HTTP. |
+| `OPENAI_API_KEY` | Habilita la generación de imágenes mediante `generate_image`. Es opcional. |
+| `ART_DIRECTION_DATA` | Directorio donde se almacena la memoria de las marcas. Por defecto, `.data/`. |
 
 ## Licencia
 
-MIT: [LICENSE](LICENSE).
+El proyecto se distribuye bajo licencia MIT. Consulta el archivo [LICENSE](LICENSE).
