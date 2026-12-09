@@ -68,6 +68,17 @@ Or run straight from GitHub without cloning (the `prepare` script builds on inst
 { "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:<user>/mcp-art-direction", "mcp-art-direction"] } } }
 ```
 
+## ChatGPT Desktop plugin marketplace (install from GitHub)
+
+This repo is also a Codex/ChatGPT plugin marketplace: `.agents/plugins/marketplace.json` lists the `art-direction` plugin (`plugins/art-direction/`), which bundles `mcp.json` (server connections) and a `skills/art-direction` workflow skill.
+
+**Steps:**
+
+1. Deploy the HTTP server (below) and put its URL in `plugins/art-direction/mcp.json` replacing `REPLACE-WITH-YOUR-DEPLOYED-HOST`. Also replace `REPLACE-WITH-YOUR-USER` with your GitHub user for the local stdio fallback.
+2. Push to GitHub.
+3. In ChatGPT Desktop: Plugins → marketplace → **add a GitHub repo** (`your-user/mcp-art-direction`). Users then install the plugin from the directory and ChatGPT connects to your hosted `/mcp` endpoint — no Node, no terminal.
+4. Equivalent CLI path: `codex plugin marketplace add your-user/mcp-art-direction`.
+
 ## Remote mode (hosted — for non-technical users)
 
 Set `PORT` and the server switches to streamable HTTP at `POST /mcp` — this is the transport ChatGPT connectors and web clients expect. No code changes needed.

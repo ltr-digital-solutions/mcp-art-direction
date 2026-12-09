@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "art-direction": {
+      "type": "streamable-http",
+      "url": "https://REPLACE-WITH-YOUR-DEPLOYED-HOST/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": { "type": "none" }
+        }
+      }
+    },
+    "art-direction-local": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["--yes", "github:REPLACE-WITH-YOUR-USER/mcp-art-direction", "mcp-art-direction"]
+    }
+  }
+}
