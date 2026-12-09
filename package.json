@@ -13,7 +13,7 @@
     "dev": "tsx src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "start:http": "node dist/index.js",
+    "start:http": "node dist/index.js --http",
     "prepare": "npm run build"
   },
   "license": "MIT",

@@ -9,11 +9,6 @@
           "auth": { "type": "none" }
         }
       }
-    },
-    "art-direction-local": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"]
     }
   }
 }

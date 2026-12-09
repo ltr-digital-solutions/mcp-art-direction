@@ -27,8 +27,7 @@ El servidor ayuda a definir el concepto de cada pieza, su composición, retícul
 
 ## Contenido
 
-- [Cómo se usa](#cómo-se-usa)
-- [Instalarlo en ChatGPT](#instalarlo-en-chatgpt)
+- [Instalación](#instalación)
 - [Herramientas](#herramientas)
 - [El flujo de trabajo](#el-flujo-de-trabajo)
 - [Desplegarlo como servidor](#desplegarlo-como-servidor)
@@ -36,9 +35,21 @@ El servidor ayuda a definir el concepto de cada pieza, su composición, retícul
 - [Desarrollo](#desarrollo)
 - [Licencia](#licencia)
 
-## Cómo se usa
+## Instalación
 
-Si tienes Node instalado y utilizas Claude Desktop, Cursor, Windsurf u otro cliente compatible con MCP, añade la siguiente configuración:
+Hay tres formas de usarlo. Elige la que encaje contigo.
+
+### Opción 1. Con el servidor público, sin instalar nada
+
+Es la opción pensada para quien no quiere saber nada de Node ni de servidores. Se conecta al servidor que mantiene LTR Digital Solutions en `https://<servidor-público>/mcp` (pendiente de publicar).
+
+- **ChatGPT Desktop:** entra en Plugins → Marketplace, añade el repositorio `ltr-digital-solutions/mcp-art-direction` e instala el plugin *Art Direction*. El plugin ya sabe a qué servidor conectarse.
+- **ChatGPT web:** Plugins → + → Add custom MCP server, pega la URL del servidor y elige «none» como autenticación. En cuentas personales hay que activar antes el Developer mode; en espacios Business o Enterprise no hace falta.
+- **Claude web o Desktop:** + → Connectors → Add custom connector y pega la URL.
+
+### Opción 2. En tu ordenador, con Node
+
+Si tienes Node 20 o superior y usas Claude Desktop, Cursor, Windsurf o cualquier cliente MCP local, añade esto a su configuración:
 
 ```json
 {
@@ -55,41 +66,18 @@ Si tienes Node instalado y utilizas Claude Desktop, Cursor, Windsurf u otro clie
 }
 ```
 
-El paquete se instala y compila directamente desde GitHub, por lo que no necesitas clonar el repositorio.
+El cliente descarga y compila el proyecto desde GitHub la primera vez. No hace falta clonar nada.
 
-Si prefieres instalarlo manualmente:
+### Opción 3. En tu propio servidor
 
-```bash
-npm install && npm run build
-node dist/index.js           # MCP por stdio
-PORT=3000 node dist/index.js  # HTTP, en POST /mcp
-```
+Si prefieres no depender del servidor público, despliégalo tú (ver [Desplegarlo como servidor](#desplegarlo-como-servidor)) y conecta tu cliente a tu URL, `https://tu-dominio/mcp`:
 
-## Instalarlo en ChatGPT
+- **ChatGPT web y Claude:** igual que en la opción 1, pero con tu URL.
+- **ChatGPT Desktop:** Settings → MCP servers → Add server, tipo Streamable HTTP, con tu URL.
 
-Si el servidor ya está desplegado, instalar el plugin en ChatGPT Desktop no requiere Node ni tocar la terminal:
+En este caso no necesitas el marketplace de este repositorio. Si quieres ofrecer el plugin a tu equipo apuntando a tu servidor, haz un fork, cambia la URL en `plugins/art-direction/mcp.json` y comparte tu fork.
 
-1. Abre ChatGPT Desktop y entra en Plugins → Marketplace.
-2. Añade `ltr-digital-solutions/mcp-art-direction` como marketplace desde GitHub e instala el plugin.
-
-Desde la línea de comandos, equivale a:
-
-```bash
-codex plugin marketplace add ltr-digital-solutions/mcp-art-direction
-```
-
-En ChatGPT web no hace falta el plugin: Plugins → + → Add custom MCP server, introduces la URL del servidor y seleccionas «none» como método de autenticación. En cuentas personales hay que activar el Developer mode; en los espacios de trabajo Business o Enterprise se puede acceder directamente.
-
-Si utilizas Claude web o Desktop, accede a + → Connectors → Add custom connector e introduce la URL del servidor.
-
-### Si eres tú quien mantiene el servidor
-
-Antes de que otros puedan instalar el plugin, hay que hacerlo una sola vez:
-
-1. Despliega el servidor como se explica más abajo y sustituye `REPLACE-WITH-YOUR-DEPLOYED-HOST` por tu dominio en `plugins/art-direction/mcp.json`.
-2. Sube el cambio a GitHub. A partir de ahí, el plugin instalará la URL correcta para todos los usuarios.
-
-> **Importante:** actualmente, el endpoint `/mcp` no requiere autenticación. Si vas a exponerlo públicamente, configura un bearer token o un proxy que controle el acceso.
+> **Importante:** el endpoint `/mcp` no pide autenticación. Si lo expones en internet, ponle delante un bearer token o un proxy que controle el acceso.
 
 ## Herramientas
 
@@ -120,27 +108,34 @@ El funcionamiento del servidor se apoya en tres criterios:
 
 ## Desplegarlo como servidor
 
-Puedes ejecutar el servidor en modo HTTP:
+Clona el repositorio, compila y arranca en modo HTTP:
 
 ```bash
-PORT=3000 node dist/index.js  # o npm run start:http
+git clone https://github.com/ltr-digital-solutions/mcp-art-direction.git
+cd mcp-art-direction
+npm install && npm run build
+npm run start:http            # puerto 3000, o PORT=8080 node dist/index.js
 ```
 
-También puedes utilizar Docker:
+O con Docker:
 
 ```bash
 docker build -t mcp-art-direction .
 docker run -p 3000:3000 mcp-art-direction
 ```
 
-El servidor puede desplegarse en Railway, Fly.io, Render o en cualquier VPS.
-
-Dispone de dos endpoints:
+Funciona en Railway, Fly.io, Render o cualquier VPS, siempre que lo sirvas por HTTPS: ChatGPT y Claude no se conectan a URLs sin cifrar ni a `localhost`.
 
 | Endpoint | Descripción |
 |---|---|
-| `GET /health` | Comprueba el estado del servidor. |
-| `POST /mcp` | Endpoint MCP mediante Streamable HTTP con SSE, compatible con ChatGPT y otros clientes web. |
+| `GET /health` | Comprueba que el servidor está vivo. |
+| `POST /mcp` | Endpoint MCP (Streamable HTTP con SSE). Es la URL que se pega en los clientes. |
+
+Ten en cuenta que la memoria de marcas se guarda en un único fichero JSON (`ART_DIRECTION_DATA`). Todos los usuarios de un mismo servidor la comparten, y si la plataforma no tiene disco persistente se pierde en cada despliegue. Para uso público, monta un volumen persistente.
+
+### Publicar el servidor público del marketplace
+
+Esto solo lo hace quien mantiene este repositorio. Para que el plugin de la opción 1 funcione, despliega el servidor, sustituye `REPLACE-WITH-YOUR-DEPLOYED-HOST` por el dominio real en `plugins/art-direction/mcp.json`, actualiza la URL de la opción 1 en este README y sube los cambios.
 
 ## Cómo está hecho por dentro
 

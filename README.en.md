@@ -23,8 +23,7 @@ This MCP server gives that process to any MCP client (ChatGPT, Claude, Cursor…
 
 ## Contents
 
-- [Quickstart](#quickstart)
-- [Install it in ChatGPT without knowing servers](#install-it-in-chatgpt-without-knowing-servers)
+- [Installation](#installation)
 - [Tools](#tools)
 - [The workflow](#the-workflow)
 - [Deploying it as a server](#deploying-it-as-a-server)
@@ -32,47 +31,49 @@ This MCP server gives that process to any MCP client (ChatGPT, Claude, Cursor…
 - [Development](#development)
 - [License](#license)
 
-## Quickstart
+## Installation
 
-**With Node** (Claude Desktop, Cursor, Windsurf…), add this to your client config and you're done — it installs and builds itself straight from GitHub:
+There are three ways to use it. Pick the one that fits.
+
+### Option 1. Public server, nothing to install
+
+Meant for people who don't want to deal with Node or servers. It connects to the server run by LTR Digital Solutions at `https://<public-server>/mcp` (not published yet).
+
+- **ChatGPT Desktop:** go to Plugins → Marketplace, add the `ltr-digital-solutions/mcp-art-direction` repository and install the *Art Direction* plugin. The plugin already knows which server to connect to.
+- **ChatGPT web:** Plugins → + → Add custom MCP server, paste the server URL and pick "none" as authentication. Personal accounts need Developer mode turned on first; Business and Enterprise workspaces don't.
+- **Claude web or Desktop:** + → Connectors → Add custom connector and paste the URL.
+
+### Option 2. On your computer, with Node
+
+If you have Node 20+ and use Claude Desktop, Cursor, Windsurf or any local MCP client, add this to its config:
 
 ```json
-{ "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"] } } }
+{
+  "mcpServers": {
+    "art-direction": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "github:ltr-digital-solutions/mcp-art-direction",
+        "mcp-art-direction"
+      ]
+    }
+  }
+}
 ```
 
-**If you'd rather clone:**
+The client downloads and builds the project from GitHub on first run. No cloning needed.
 
-```bash
-npm install && npm run build
-node dist/index.js        # MCP over stdio
-PORT=3000 node dist/index.js   # ...or HTTP at POST /mcp
-```
+### Option 3. On your own server
 
-## Install it in ChatGPT without knowing servers
+If you'd rather not depend on the public server, deploy it yourself (see [Deploying it as a server](#deploying-it-as-a-server)) and point your client at your URL, `https://your-domain/mcp`:
 
-Once the server is deployed, installing the plugin in ChatGPT Desktop needs neither Node nor the terminal:
+- **ChatGPT web and Claude:** same as option 1, with your URL.
+- **ChatGPT Desktop:** Settings → MCP servers → Add server, type Streamable HTTP, with your URL.
 
-1. Open ChatGPT Desktop and go to Plugins → Marketplace.
-2. Add `ltr-digital-solutions/mcp-art-direction` as a marketplace from GitHub and install the plugin.
+You don't need this repository's marketplace in that case. If you want to offer the plugin to your team pointing at your server, fork the repo, change the URL in `plugins/art-direction/mcp.json` and share your fork.
 
-From the command line, the equivalent is:
-
-```bash
-codex plugin marketplace add ltr-digital-solutions/mcp-art-direction
-```
-
-On **ChatGPT web** you don't need the plugin: Plugins → + → *Add custom MCP server*, enter the server URL and pick "none" as the auth method. Personal accounts require Developer mode; Business/Enterprise workspaces go straight through.
-
-On **Claude web/Desktop**: + → Connectors → *Add custom connector* → the server URL.
-
-### If you're the one hosting it
-
-There's a one-time setup before others can install the plugin:
-
-1. Deploy the server as explained below and replace `REPLACE-WITH-YOUR-DEPLOYED-HOST` with your domain in `plugins/art-direction/mcp.json`.
-2. Push the change to GitHub. From then on, the plugin points every user to the right URL.
-
-> ⚠️ As it stands, `/mcp` asks for no authentication. Before opening it to strangers, put a bearer token or a proxy in front.
+> **Important:** the `/mcp` endpoint has no authentication. If you expose it to the internet, put a bearer token or an access-controlling proxy in front of it.
 
 ## Tools
 
@@ -103,12 +104,34 @@ Three rules run through the whole system:
 
 ## Deploying it as a server
 
+Clone, build and start in HTTP mode:
+
 ```bash
-PORT=3000 node dist/index.js          # or npm run start:http
-docker build -t mcp-art-direction . && docker run -p 3000:3000 mcp-art-direction
+git clone https://github.com/ltr-digital-solutions/mcp-art-direction.git
+cd mcp-art-direction
+npm install && npm run build
+npm run start:http            # port 3000, or PORT=8080 node dist/index.js
 ```
 
-Runs on Railway, Fly.io, Render or any VPS. `GET /health` tells you it's alive. `POST /mcp` speaks streamable HTTP + SSE — what ChatGPT and web clients expect.
+Or with Docker:
+
+```bash
+docker build -t mcp-art-direction .
+docker run -p 3000:3000 mcp-art-direction
+```
+
+Runs on Railway, Fly.io, Render or any VPS, as long as you serve it over HTTPS: ChatGPT and Claude won't connect to plain HTTP or `localhost`.
+
+| Endpoint | Description |
+|---|---|
+| `GET /health` | Checks the server is alive. |
+| `POST /mcp` | MCP endpoint (Streamable HTTP + SSE). This is the URL you paste into clients. |
+
+Note that brand memory lives in a single JSON file (`ART_DIRECTION_DATA`). Every user of the same server shares it, and on platforms without a persistent disk it's wiped on each deploy. For public use, mount a persistent volume.
+
+### Publishing the marketplace's public server
+
+Only the maintainer of this repository does this. For the option 1 plugin to work, deploy the server, replace `REPLACE-WITH-YOUR-DEPLOYED-HOST` with the real domain in `plugins/art-direction/mcp.json`, update the option 1 URL in this README and push.
 
 ## How it's built inside
 

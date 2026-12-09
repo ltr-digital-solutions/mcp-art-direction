@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer } from "./server.js";
 
-const port = process.env.PORT ? Number(process.env.PORT) : undefined;
+const port = process.env.PORT ? Number(process.env.PORT) : process.argv.includes("--http") ? 3000 : undefined;
 
 if (port) {
   // Remote mode: streamable HTTP for hosted clients (ChatGPT connectors, web apps).
