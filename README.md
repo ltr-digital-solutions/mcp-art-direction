@@ -2,7 +2,7 @@
 
 # mcp-art-direction
 
-**Dirección de arte profesional para creatividades con IA — que no parezcan hechas por IA.**
+**Dirección de arte de verdad para creatividades hechas con IA — para que dejen de parecer hechas por IA.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node ≥20](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)](package.json)
@@ -15,73 +15,68 @@
 
 ---
 
-Servidor MCP que impone el proceso de un estudio de diseño real —análisis del brief, territorios divergentes, sistemas documentados, evaluación crítica— para que las creatividades generadas con IA tengan concepto, identidad y craft, en lugar de la estética genérica de los modelos.
+Todos hemos visto esa estética. El degradado morado-azul, el brillo cinematográfico que no ilumina nada, el objeto flotando en el centro del vacío, las formas 3D que están ahí "porque quedan bien", la piel de porcelana, el texto que de cerca no dice nada.
+
+No es culpa de los modelos: es culpa de pedirles imágenes sin un proceso detrás. Cuando le dices a una IA "hazme un póster", hace la media de todos los pósters que ha visto. Un estudio de diseño no funciona así: primero pregunta, luego explora caminos distintos, elige uno, lo documenta y lo ejecuta con oficio. Después lo critica.
+
+Este servidor MCP le da ese proceso a cualquier cliente MCP (ChatGPT, Claude, Cursor…). No genera "estilos": construye direcciones de arte concretas, con su concepto, su retícula, su paleta, su tipografía y su lista de cosas que jamás haría.
 
 ## Contenido
 
-- [El problema](#el-problema)
-- [Inicio rápido](#inicio-rápido)
-- [Instalar en ChatGPT sin tocar una terminal](#instalar-en-chatgpt-sin-tocar-una-terminal)
+- [Cómo se usa](#cómo-se-usa)
+- [Instalarlo en ChatGPT sin saber de servidores](#instalarlo-en-chatgpt-sin-saber-de-servidores)
 - [Herramientas](#herramientas)
-- [Flujo de trabajo](#flujo-de-trabajo)
-- [Modo remoto (servidor hospedado)](#modo-remoto-servidor-hospedado)
-- [Arquitectura](#arquitectura)
+- [El flujo de trabajo](#el-flujo-de-trabajo)
+- [Desplegarlo como servidor](#desplegarlo-como-servidor)
+- [Cómo está hecho por dentro](#cómo-está-hecho-por-dentro)
 - [Desarrollo](#desarrollo)
 - [Licencia](#licencia)
 
-## El problema
+## Cómo se usa
 
-Los modelos generativos convergen en la misma estética: degradados púrpura→azul, brillo volumétrico, objetos centrados flotando en el vacío, formas 3D decorativas, piel de porcelana, pseudo-texto, gradación naranja-verde azulado.
-
-Este servidor lo contrarresta con **proceso, no con más prompts**: obliga a analizar el brief, explorar conceptos divergentes, documentar sistemas (retícula / paleta / tipografía / lenguaje de imagen), declarar anti-patrones explícitos y evaluar críticamente el resultado — como trabajan los estudios reales.
-
-## Inicio rápido
-
-**Clientes con Node** (Claude Desktop, Cursor, Windsurf…):
+**Si tienes Node** (Claude Desktop, Cursor, Windsurf…), añade esto a la config del cliente y listo — se instala y compila solo desde GitHub:
 
 ```json
 { "mcpServers": { "art-direction": { "command": "npx", "args": ["--yes", "github:ltr-digital-solutions/mcp-art-direction", "mcp-art-direction"] } } }
 ```
 
-Sin clonar, sin build manual: `npx github:` instala y compila desde el repo.
-
-**Desde cero:**
+**Si prefieres clonar:**
 
 ```bash
 npm install && npm run build
-node dist/index.js        # MCP stdio  |  PORT=3000 node dist/index.js → HTTP /mcp
+node dist/index.js        # MCP por stdio
+PORT=3000 node dist/index.js   # ...o HTTP en POST /mcp
 ```
 
-## Instalar en ChatGPT sin tocar una terminal
+## Instalarlo en ChatGPT sin saber de servidores
 
-Este repo **es** un marketplace de plugins de Codex/ChatGPT. Para tus usuarios:
+El propio repo funciona como marketplace de plugins de ChatGPT Desktop. Tú lo despliegas una vez; tus usuarios solo pegan el nombre del repo:
 
-1. Despliega el servidor una vez ([modo remoto](#modo-remoto-servidor-hospedado)) y sustituye en `plugins/art-direction/mcp.json`:
-   - `REPLACE-WITH-YOUR-DEPLOYED-HOST` → tu dominio
+1. Despliega el servidor (ver [abajo](#desplegarlo-como-servidor)) y en `plugins/art-direction/mcp.json` cambia `REPLACE-WITH-YOUR-DEPLOYED-HOST` por tu dominio.
 2. Sube el repo a GitHub.
-3. El usuario abre **ChatGPT Desktop → Plugins → marketplace → añade `ltr-digital-solutions/mcp-art-direction`** → instala el plugin. ChatGPT conecta con tu `/mcp` hospedado. Sin Node, sin terminal.
-4. Equivalente CLI: `codex plugin marketplace add ltr-digital-solutions/mcp-art-direction`.
+3. El usuario abre **ChatGPT Desktop → Plugins → marketplace → añade `ltr-digital-solutions/mcp-art-direction`** → instala el plugin. Listo: ni Node, ni terminal, ni nada.
+4. Si lo prefieres por CLI: `codex plugin marketplace add ltr-digital-solutions/mcp-art-direction`.
 
-En **ChatGPT web**: Plugins → + → *Add custom MCP server* → `https://tu-dominio/mcp` (auth "none"; en cuentas personales requiere Developer mode, en Business/Enterprise va directo).
+En **ChatGPT web**: Plugins → + → *Add custom MCP server* → `https://tu-dominio/mcp` y auth "none". Ojo: en cuentas personales hay que activar Developer mode; en workspaces Business/Enterprise va directo.
 
-En **Claude web/Desktop**: + → Connectors → *Add custom connector* → la URL. El camino más fácil para no-técnicos.
+En **Claude web/Desktop**: + → Connectors → *Add custom connector* → la URL. Es el camino más sencillo de todos.
 
-> ⚠️ El endpoint `/mcp` está abierto. Antes de publicarlo, ponlo detrás de un proxy con bearer token o añade OAuth.
+> ⚠️ Tal como está, `/mcp` no pide autenticación. Antes de abrirlo a desconocidos, pon un bearer token o un proxy delante.
 
 ## Herramientas
 
-| Tool | Propósito |
+| Tool | Qué hace |
 |---|---|
-| `analyze_brief` | Restricciones, códigos de audiencia, cliché de categoría, preguntas de decisión, AI-tells relevantes |
-| `propose_directions` | 1–4 direcciones divergentes (concepto, linaje, retícula, paleta, tipografía, never-list) |
-| `craft_image_prompt` | Dirección → prompt optimizado por proveedor (genérico / OpenAI / Midjourney / Flux / Ideogram) |
-| `render_svg` | SVG de producción: logo, póster, social, banner, infografía — con tipografía real |
-| `evaluate_creative` | Rúbrica ponderada, detección de AI-tells, avisos de similitud, acciones de revisión |
-| `brand_memory` | Perfiles de marca e historial de generaciones (coherencia + anti-repetición) |
-| `knowledge_lookup` | Base de conocimiento: movimientos, retículas, Gestalt, tipografía, color, metodología |
-| `generate_image` | Dispatch opcional a OpenAI (`OPENAI_API_KEY`); sin clave devuelve el prompt |
+| `analyze_brief` | Destripa el brief: restricciones, códigos visuales de la audiencia, el cliché del sector que hay que romper, y las preguntas que hay que responder antes de dibujar nada |
+| `propose_directions` | Propone 1–4 direcciones de arte *divergentes* de verdad: concepto, linaje de diseño, retícula, paleta, tipografía y lista de prohibiciones |
+| `craft_image_prompt` | Convierte una dirección en un prompt ajustado al proveedor que uses (genérico, OpenAI, Midjourney, Flux, Ideogram), con los anti-patrones prohibidos explícitos |
+| `render_svg` | Genera SVG de producción (logo, póster, social, banner, infografía) con tipografía de verdad — para lo que la IA no sabe hacer |
+| `evaluate_creative` | Puntúa el resultado contra una rúbrica de estudio, detecta AI-tells, avisa si se parece demasiado a piezas anteriores de la marca y dice qué corregir |
+| `brand_memory` | Recuerda la identidad visual de cada marca y su historial, para que la pieza 50 no contradiga a la 3 |
+| `knowledge_lookup` | Consulta la base de conocimiento: movimientos, retículas, Gestalt, tipografía, color, metodología de estudio |
+| `generate_image` | Si tienes `OPENAI_API_KEY`, genera la imagen; si no, te devuelve el prompt para usar la herramienta de imagen que quieras |
 
-## Flujo de trabajo
+## El flujo de trabajo
 
 ```
 brand_memory → analyze_brief → propose_directions → craft_image_prompt
@@ -89,48 +84,51 @@ brand_memory → analyze_brief → propose_directions → craft_image_prompt
 evaluate_creative ← render_svg ← (imagen generada con la herramienta del cliente)
 ```
 
-- **La tipografía nunca se delega al modelo de imagen** — se compone en el pase SVG/maquetación.
-- **Las direcciones son sistemas, no estilos** — cada una documenta en qué cree, qué rechaza, su linaje y su lista de prohibiciones.
-- **Evaluación como puerta** — por debajo de 70/100 o con AI-tells detectados, se revisa antes de entregar.
+Tres reglas que atraviesan todo el sistema:
 
-## Modo remoto (servidor hospedado)
+- **El modelo de imagen nunca escribe texto.** No sabe. La tipografía se compone aparte, en SVG, con fuentes reales.
+- **Las direcciones son sistemas, no estilos.** No "hazlo minimalista": "esto cree X, esto rechaza Y, esta es su retícula y por qué".
+- **Si no pasa la evaluación, no se entrega.** Menos de 70/100 o un AI-tell detectado = se revisa. Sin excepciones.
+
+## Desplegarlo como servidor
 
 ```bash
-PORT=3000 node dist/index.js          # o: npm run start:http
+PORT=3000 node dist/index.js          # o npm run start:http
 docker build -t mcp-art-direction . && docker run -p 3000:3000 mcp-art-direction
 ```
 
-Compatible con Railway, Fly.io, Render o cualquier VPS con Node. `GET /health` para readiness. Transporte: streamable HTTP + SSE en `POST /mcp`.
+Funciona en Railway, Fly.io, Render o cualquier VPS. `GET /health` te dice si está vivo. En `POST /mcp` habla streamable HTTP + SSE, que es lo que esperan ChatGPT y los clientes web.
 
-## Arquitectura
+## Cómo está hecho por dentro
 
 ```
 src/
-  knowledge/    Conocimiento de diseño como datos tipados (movimientos, retículas,
-                Gestalt, semiótica, tipografía, color, metodología, AI-tells)
+  knowledge/    El conocimiento de diseño como datos, no como prompt:
+                movimientos, retículas, Gestalt, semiótica, tipografía,
+                color, metodología de estudio, catálogo de AI-tells
   engine/       brief.ts · directions.ts · promptCraft.ts · evaluate.ts · svg.ts
-  store/        memory.ts      perfiles de marca + historial (JSON, .data/)
+  store/        memory.ts      perfiles de marca e historial (JSON en .data/)
   providers/    image.ts       interfaz ImageProvider (OpenAI implementado)
-  server.ts     8 herramientas MCP
-  index.ts      stdio ⇄ streamable HTTP según PORT
+  server.ts     las 8 herramientas MCP
+  index.ts      stdio ⇄ HTTP según PORT
 ```
 
-Detalles y puntos de extensión en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+La base de conocimiento está en datos tipados para que las decisiones sean auditables y testables, no folklore metido en un prompt. Más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Desarrollo
 
 ```bash
 npm test            # 12 tests: motor, evaluación, SVG, conocimiento
-npm run typecheck   # tsc --noEmit
-npm run dev         # tsx, recarga en local
+npm run typecheck
+npm run dev         # tsx en local
 ```
 
-| Variable | Uso |
+| Variable | Para qué |
 |---|---|
-| `PORT` | Activa el modo HTTP remoto |
-| `OPENAI_API_KEY` | Habilita `generate_image` vía OpenAI (opcional) |
-| `ART_DIRECTION_DATA` | Directorio del store JSON (defecto `.data/`) |
+| `PORT` | Activa el modo HTTP |
+| `OPENAI_API_KEY` | Habilita `generate_image` (opcional) |
+| `ART_DIRECTION_DATA` | Dónde guardar la memoria de marcas (defecto `.data/`) |
 
 ## Licencia
 
-MIT — ver [package.json](package.json).
+MIT — [LICENSE](LICENSE).
