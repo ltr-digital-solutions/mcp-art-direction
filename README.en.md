@@ -50,16 +50,27 @@ PORT=3000 node dist/index.js   # ...or HTTP at POST /mcp
 
 ## Install it in ChatGPT without knowing servers
 
-This repo doubles as a ChatGPT Desktop plugin marketplace. You deploy it once; your users just paste the repo name:
+Once the server is deployed, installing the plugin in ChatGPT Desktop needs neither Node nor the terminal:
 
-1. Deploy the server (see [below](#deploying-it-as-a-server)) and in `plugins/art-direction/mcp.json` swap `REPLACE-WITH-YOUR-DEPLOYED-HOST` for your domain.
-2. Push the repo to GitHub.
-3. The user opens **ChatGPT Desktop → Plugins → marketplace → adds `ltr-digital-solutions/mcp-art-direction`** → installs the plugin. Done: no Node, no terminal, no anything.
-4. Prefer the CLI? `codex plugin marketplace add ltr-digital-solutions/mcp-art-direction`.
+1. Open ChatGPT Desktop and go to Plugins → Marketplace.
+2. Add `ltr-digital-solutions/mcp-art-direction` as a marketplace from GitHub and install the plugin.
 
-On **ChatGPT web**: Plugins → + → *Add custom MCP server* → `https://your-domain/mcp`, auth "none". Heads up: personal accounts need Developer mode; Business/Enterprise workspaces go straight through.
+From the command line, the equivalent is:
 
-On **Claude web/Desktop**: + → Connectors → *Add custom connector* → the URL. Easiest path of all.
+```bash
+codex plugin marketplace add ltr-digital-solutions/mcp-art-direction
+```
+
+On **ChatGPT web** you don't need the plugin: Plugins → + → *Add custom MCP server*, enter the server URL and pick "none" as the auth method. Personal accounts require Developer mode; Business/Enterprise workspaces go straight through.
+
+On **Claude web/Desktop**: + → Connectors → *Add custom connector* → the server URL.
+
+### If you're the one hosting it
+
+There's a one-time setup before others can install the plugin:
+
+1. Deploy the server as explained below and replace `REPLACE-WITH-YOUR-DEPLOYED-HOST` with your domain in `plugins/art-direction/mcp.json`.
+2. Push the change to GitHub. From then on, the plugin points every user to the right URL.
 
 > ⚠️ As it stands, `/mcp` asks for no authentication. Before opening it to strangers, put a bearer token or a proxy in front.
 

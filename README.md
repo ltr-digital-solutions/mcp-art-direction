@@ -67,22 +67,27 @@ PORT=3000 node dist/index.js  # HTTP, en POST /mcp
 
 ## Instalarlo en ChatGPT
 
-El repositorio también funciona como marketplace de plugins de ChatGPT Desktop. Una vez desplegado el servidor, los usuarios pueden instalar el plugin sin necesidad de utilizar Node ni la terminal.
+Si el servidor ya está desplegado, instalar el plugin en ChatGPT Desktop no requiere Node ni tocar la terminal:
 
-1. Despliega el servidor siguiendo las instrucciones de este README y sustituye `REPLACE-WITH-YOUR-DEPLOYED-HOST` por tu dominio en `plugins/art-direction/mcp.json`.
-2. Sube el repositorio a GitHub.
-3. Desde ChatGPT Desktop, accede a Plugins → Marketplace, añade `ltr-digital-solutions/mcp-art-direction` e instala el plugin.
-4. También puedes hacerlo desde la línea de comandos:
+1. Abre ChatGPT Desktop y entra en Plugins → Marketplace.
+2. Añade `ltr-digital-solutions/mcp-art-direction` como marketplace desde GitHub e instala el plugin.
+
+Desde la línea de comandos, equivale a:
 
 ```bash
 codex plugin marketplace add ltr-digital-solutions/mcp-art-direction
 ```
 
-En ChatGPT web, accede a Plugins → + → Add custom MCP server e introduce `https://tu-dominio/mcp`, seleccionando «none» como método de autenticación.
-
-En las cuentas personales es necesario activar el Developer mode. En los espacios de trabajo Business o Enterprise se puede acceder directamente.
+En ChatGPT web no hace falta el plugin: Plugins → + → Add custom MCP server, introduces la URL del servidor y seleccionas «none» como método de autenticación. En cuentas personales hay que activar el Developer mode; en los espacios de trabajo Business o Enterprise se puede acceder directamente.
 
 Si utilizas Claude web o Desktop, accede a + → Connectors → Add custom connector e introduce la URL del servidor.
+
+### Si eres tú quien mantiene el servidor
+
+Antes de que otros puedan instalar el plugin, hay que hacerlo una sola vez:
+
+1. Despliega el servidor como se explica más abajo y sustituye `REPLACE-WITH-YOUR-DEPLOYED-HOST` por tu dominio en `plugins/art-direction/mcp.json`.
+2. Sube el cambio a GitHub. A partir de ahí, el plugin instalará la URL correcta para todos los usuarios.
 
 > **Importante:** actualmente, el endpoint `/mcp` no requiere autenticación. Si vas a exponerlo públicamente, configura un bearer token o un proxy que controle el acceso.
 
